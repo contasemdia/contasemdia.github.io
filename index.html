@@ -57,6 +57,12 @@ summary{font-weight:800;color:var(--azul);cursor:pointer}
 footer{background:var(--azul);color:#cfe2f2;padding:26px 0;font-size:13px}
 .sticky{position:sticky;bottom:0;background:rgba(244,248,251,.95);backdrop-filter:blur(6px);padding:10px 0;border-top:1px solid #dfeaf3}
 .sticky .cta{margin:0}
+.calc label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px}
+.calc input{width:100%;padding:12px;border:1px solid #cfdfec;border-radius:10px;font-size:17px;font-weight:700;color:var(--txt);background:#fbfdff}
+.calc .out{background:#eef7f6;border:1px solid var(--agua);border-radius:12px;padding:14px;margin-top:16px}
+.calc .out b{color:var(--azul)}
+.calc .trap{background:#fdecec;border-color:var(--vermelho)}
+.vid{width:100%;max-width:420px;display:block;margin:14px auto;border-radius:16px;box-shadow:0 10px 28px rgba(11,42,74,.18)}
 </style>
 </head>
 <body>
@@ -115,7 +121,47 @@ footer{background:var(--azul);color:#cfe2f2;padding:26px 0;font-size:13px}
 </table>
 <p class="note">Mesmo prazo — mas a Avalanche economiza <strong>R$ 752</strong> de juros nessa simulação. Em troca, a Bola de Neve entrega a primeira vitória no mês 5. <em>Simulação com dados fictícios; seu resultado depende das suas dívidas, taxas e do extra que você consegue pagar.</em></p>
 </div>
+<h2 style="margin-top:26px">Veja a planilha funcionando</h2>
+<p>Sem maquiagem: são as telas reais do kit, com o exemplo preenchido.</p>
+<video class="vid" autoplay muted loop playsinline preload="metadata" poster="imagens/video-poster.jpg" src="imagens/video-planilha.mp4"></video>
+<div class="card calc">
+<h3 style="margin-top:0;color:var(--azul)">E a sua furada, qual é o tamanho?</h3>
+<p style="margin-top:0">Coloque seus números e veja quanto você paga <strong>só de juros</strong> — e o que um valor extra pequeno muda.</p>
+<label for="c-divida">Total das suas dívidas (R$)</label>
+<input id="c-divida" type="number" inputmode="decimal" value="19750" min="0">
+<label for="c-taxa">Taxa média de juros (% ao mês)</label>
+<input id="c-taxa" type="number" inputmode="decimal" value="4.8" step="0.1" min="0">
+<label for="c-pagamento">Quanto você paga por mês hoje (R$)</label>
+<input id="c-pagamento" type="number" inputmode="decimal" value="1537" min="0">
+<label for="c-extra">E se pagasse um extra por mês? (R$)</label>
+<input id="c-extra" type="number" inputmode="decimal" value="150" min="0">
+<div class="out" id="c-saida"></div>
+<p class="note">Estimativa simplificada com uma taxa média única. A planilha do kit calcula dívida por dívida, com a ordem de ataque e o calendário mês a mês.</p>
+</div>
 </div></section>
+<script>
+(function(){
+var fmt=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})};
+function amort(D,r,P){if(D<=0||P<=0)return null;if(P<=D*r)return{never:true};var bal=D,meses=0,juros=0;while(bal>0&&meses<600){var j=bal*r;juros+=j;bal=bal+j-P;meses++}return{meses:meses,juros:juros}}
+function calc(){
+var D=parseFloat(document.getElementById('c-divida').value)||0;
+var r=(parseFloat(document.getElementById('c-taxa').value)||0)/100;
+var P=parseFloat(document.getElementById('c-pagamento').value)||0;
+var E=parseFloat(document.getElementById('c-extra').value)||0;
+var out=document.getElementById('c-saida');
+if(D<=0||P<=0){out.className='out';out.innerHTML='Preencha a dívida total e o pagamento mensal pra ver o resultado.';return}
+var jm=D*r;
+var a=amort(D,r,P);
+if(a&&a.never){out.className='out trap';out.innerHTML='⚠️ <b>Armadilha detectada:</b> seus juros são de <b>'+fmt(jm)+'/mês</b> e o pagamento de '+fmt(P)+' não cobre nem isso — a dívida <b>cresce</b> todo mês. É exatamente pra sair dessa que o plano existe: ordem certa + um extra, mesmo pequeno.';return}
+var b=amort(D,r,P+E);
+var html='Hoje você paga <b>'+fmt(jm)+'/mês só de juros</b>.<br>Pagando '+fmt(P)+'/mês: quita em <b>'+a.meses+' meses</b>, com '+fmt(a.juros)+' de juros no caminho.';
+if(E>0&&b&&!b.never){html+='<br>Com <b>'+fmt(E)+' extras/mês</b>: quita em <b>'+b.meses+' meses</b> e economiza <b>'+fmt(a.juros-b.juros)+'</b> de juros.'}
+out.className='out';out.innerHTML=html;
+}
+['c-divida','c-taxa','c-pagamento','c-extra'].forEach(function(id){document.getElementById(id).addEventListener('input',calc)});
+calc();
+})();
+</script>
 
 <section><div class="wrap">
 <h2>O que vem no kit</h2>
