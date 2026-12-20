@@ -223,9 +223,25 @@ calc();
 
 <footer><div class="wrap">
 <p><strong>Contas em Dia</strong> · Sai do Vermelho</p>
+<p>Siga a gente: <a href="https://www.facebook.com/profile.php?id=61597568683170">Facebook</a> · <a href="https://www.instagram.com/contas.emdia/">Instagram @contas.emdia</a></p>
 <p>Este produto é uma ferramenta de organização financeira. Ele não é consultoria financeira, não promete quitação em prazo determinado e não substitui a negociação direta com seus credores. Simulações usam dados fictícios e servem apenas como exemplo do método.</p>
 <p>Suporte: pelo canal de suporte da Kiwify e pelo e-mail informado na página do produto. · Garantia de 7 dias conforme o direito de arrependimento do consumidor (CDC).</p>
 <p>© 2026 Contas em Dia. Todos os direitos reservados. O conteúdo deste site e do kit Sai do Vermelho (planilha, guia e checklist) é protegido pela Lei nº 9.610/98 — proibida a reprodução, distribuição ou revenda sem autorização.</p>
 </div></footer>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var keys = ["src", "sck", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "s1", "s2", "s3"];
+  var keep = new URLSearchParams();
+  keys.forEach(function (k) { if (params.has(k)) keep.set(k, params.get(k)); });
+  if (!keep.has("src") && keep.has("utm_source")) keep.set("src", keep.get("utm_source"));
+  if ([...keep.keys()].length === 0) return;
+  document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function (a) {
+    var url = new URL(a.href);
+    keep.forEach(function (v, k) { url.searchParams.set(k, v); });
+    a.href = url.toString();
+  });
+})();
+</script>
 </body>
 </html>
